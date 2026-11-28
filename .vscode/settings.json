@@ -1,0 +1,14 @@
+{
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "**/c:\\Users\\LENOVO\\OyM\\Organizaci-n-Metodos\\article\\main.aux": true,
+        "**/c:\\Users\\LENOVO\\OyM\\Organizaci-n-Metodos\\article\\main.log": true,
+        "**/c:\\Users\\LENOVO\\OyM\\Organizaci-n-Metodos\\article\\main.gz": true,
+        "**/c:\\Users\\LENOVO\\OyM\\Organizaci-n-Metodos\\article\\main.out": true
+    }
+}
