@@ -1,0 +1,106 @@
+{
+  "components": [
+    {
+      "text": "# Expediente Digital",
+      "type": "text",
+      "layout": {
+        "row": "Row_12uqpsx",
+        "columns": null
+      },
+      "id": "Field_1vzkjco"
+    },
+    {
+      "label": "CODIGO DEL KPI",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_12uqpsx",
+        "columns": null
+      },
+      "id": "Field_1xp7qwz",
+      "key": "codigo_kpi",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "MES ACTUAL",
+      "type": "number",
+      "layout": {
+        "row": "Row_03ybar2",
+        "columns": null
+      },
+      "id": "Field_001ft8w",
+      "key": "mes_actual",
+      "disabled": false,
+      "validate": {
+        "required": true,
+        "min": "1",
+        "max": "12"
+      },
+      "decimalDigits": 0
+    },
+    {
+      "label": "VALOR DEL KPI",
+      "type": "number",
+      "layout": {
+        "row": "Row_1shrle4",
+        "columns": null
+      },
+      "id": "Field_1qsttpc",
+      "key": "valor_kpi",
+      "decimalDigits": 4,
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "VALOR INDUCTOR",
+      "type": "number",
+      "layout": {
+        "row": "Row_1o9yz8r",
+        "columns": null
+      },
+      "id": "Field_07ft1wl",
+      "key": "valor_inductor",
+      "defaultValue": 0.94,
+      "decimalDigits": 2,
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "OBSEVACIONES",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0o7xsox",
+        "columns": null
+      },
+      "id": "Field_06ruf4i",
+      "key": "accion_correctiva",
+      "defaultValue": "Reforzar el soporte de la App"
+    },
+    {
+      "label": "ESTADO SEMAFORO",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0ao7wgo",
+        "columns": null
+      },
+      "id": "Field_02hol84",
+      "key": "estado_semaforo",
+      "defaultValue": "VERDE",
+      "validate": {
+        "required": false
+      }
+    }
+  ],
+  "type": "default",
+  "id": "originacionCredito",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}
