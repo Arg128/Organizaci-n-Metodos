@@ -5,16 +5,25 @@ from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 from datetime import datetime
 from pyzeebe import ZeebeWorker, create_insecure_channel
+from camunda_orchestration_sdk import SyncJobContext, JobContext
 
 # 1. REEMPLAZA ESTOS 3 VALORES CON LOS TUYOS
+with open("Links.txt", "r") as file:
+    lines = file.readlines()
+    SPREADSHEET_ID = lines[1]
+    GOOGLE_DOC_ID = lines[4]
+
+
 CREDS_FILE = "credenciales_google.json"
-SPREADSHEET_ID = "1C869M47VJlOhGoHLHNdnrOdWNuKV3yI7DvXhA-UF-Z0"
-GOOGLE_DOC_ID = "1nHCeda7OFRpam8S-VYrXLwTUqE5RKRZhioj2Gi2MI14"
+# SPREADSHEET_ID = "1C869M47VJlOhGoHLHNdnrOdWNuKV3yI7DvXhA-UF-Z0"
+# GOOGLE_DOC_ID = "1nHCeda7OFRpam8S-VYrXLwTUqE5RKRZhioj2Gi2MI14"
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/documents"
 ]
+
+DEFAULT_INDEX = 19
 
 FILAS_KPI = {
     "I1": (9, 19), "I2": (10, 20), "I3": (11, 21),
@@ -46,7 +55,7 @@ async def main():
 
         creds = Credentials.from_service_account_file(CREDS_FILE, scopes=SCOPES)
         gc = gspread.authorize(creds)
-        docs_service = build("docs", "v1", credentials=creds)
+        # docs_service = build("docs", "v1", credentials=creds)
 
         sh = gc.open_by_key(SPREADSHEET_ID)
         fila_metas, fila_matriz = FILAS_KPI[kpi]
@@ -61,22 +70,22 @@ async def main():
         ws_matriz.update_cell(fila_matriz, 9, f"Mes {mes_actual}: {valor_inductor}")
 
         # C. Escribir reporte en Google Docs
-        fecha = datetime.now().strftime("%d/%m/%Y %H:%M")
-        texto_doc = (
-            f"\n========================================\n"
-            f"[{fecha}] EXPEDIENTE DIGITAL — KPI {kpi}\n"
-            f"• Mes evaluado: Mes {mes_actual}\n"
-            f"• Valor KPI registrado: {valor_kpi}\n"
-            f"• Valor Inductor: {valor_inductor}\n"
-            f"• Estado del Semáforo: {estado_semaforo.upper()}\n"
-        )
-        if estado_semaforo.upper() == "ROJO":
-            texto_doc += f"• Acción Correctiva / Observaciones: {accion_correctiva}\n"
-
-        docs_service.documents().batchUpdate(
-            documentId=GOOGLE_DOC_ID,
-            body={"requests": [{"insertText": {"endOfSegmentLocation": {"segmentId": ""}, "text": texto_doc}}]}
-        ).execute()
+        # fecha = datetime.now().strftime("%d/%m/%Y %H:%M")
+        # texto_doc = (
+        #     f"\n========================================\n"
+        #     f"[{fecha}] EXPEDIENTE DIGITAL — KPI {kpi}\n"
+        #     f"• Mes evaluado: Mes {mes_actual}\n"
+        #     f"• Valor KPI registrado: {valor_kpi}\n"
+        #     f"• Valor Inductor: {valor_inductor}\n"
+        #     f"• Estado del Semáforo: {estado_semaforo.upper()}\n"
+        # )
+        # if estado_semaforo.upper() == "ROJO":
+        #     texto_doc += f"• Acción Correctiva / Observaciones: {accion_correctiva}\n"
+        #
+        # docs_service.documents().batchUpdate(
+        #     documentId=GOOGLE_DOC_ID,
+        #     body={"requests": [{"insertText": {"endOfSegmentLocation": {"segmentId": ""}, "text": texto_doc}}]}
+        # ).execute()
 
         print(f"OK -> {kpi} actualizado en Google Sheets y Google Docs ({estado_semaforo})")
         return {"rpa_completado": True}

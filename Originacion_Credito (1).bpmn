@@ -148,6 +148,7 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Participant_CajaArequipa_di" bpmnElement="Participant_CajaArequipa" isHorizontal="true">
         <dc:Bounds x="205" y="455" width="1360" height="830" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_3_Operaciones_di" bpmnElement="Lane_3_Operaciones" isHorizontal="true">
         <dc:Bounds x="235" y="1055" width="1330" height="230" />
