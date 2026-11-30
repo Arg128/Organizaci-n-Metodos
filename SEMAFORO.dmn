@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="Definitions_BSC_Maestro" name="DRD_Evaluacion_Semaforo_BSC" namespace="http://cajaarequipa.pe/dmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  
+  <!-- DECISIÓN PRINCIPAL CONSOLIDADA -->
+  <decision id="Decision_Semaforo_BSC" name="TABLA DE INDICADORES (Consolidado BSC)">
+    <informationRequirement id="InfoReq_Horas">
+      <requiredDecision href="#Decision_Horas_P1" />
+    </informationRequirement>
+    <informationRequirement id="InfoReq_Morosidad">
+      <requiredDecision href="#Decision_Morosidad_F2" />
+    </informationRequirement>
+    <informationRequirement id="InfoReq_ROE">
+      <requiredDecision href="#Decision_ROE_F1" />
+    </informationRequirement>
+    <informationRequirement id="InfoReq_NPS">
+      <requiredDecision href="#Decision_NPS_C2" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_Consolidado" hitPolicy="FIRST">
+      <input id="Input_Sem_P1" label="Semáforo Horas (P1)">
+        <inputExpression id="InputExpr_Sem_P1" typeRef="string">
+          <text>semaforo_P1</text>
+        </inputExpression>
+      </input>
+      <input id="Input_Sem_F2" label="Semáforo Morosidad (F2)">
+        <inputExpression id="InputExpr_Sem_F2" typeRef="string">
+          <text>semaforo_F2</text>
+        </inputExpression>
+      </input>
+      <input id="Input_Sem_F1" label="Semáforo ROE (F1)">
+        <inputExpression id="InputExpr_Sem_F1" typeRef="string">
+          <text>semaforo_F1</text>
+        </inputExpression>
+      </input>
+      <input id="Input_Sem_C2" label="Semáforo NPS (C2)">
+        <inputExpression id="InputExpr_Sem_C2" typeRef="string">
+          <text>semaforo_C2</text>
+        </inputExpression>
+      </input>
+      <output id="Output_EstadoGlobal" label="Estado Semáforo Global" name="estado_semaforo" typeRef="string" />
+      <output id="Output_AccionSugerida" label="Directriz Operativa" name="directriz_bsc" typeRef="string" />
+
+      <!-- Regla 1: Cualquier ROJO dispara alerta crítica -->
+      <rule id="Rule_Global_Rojo_P1">
+        <inputEntry id="IE_R1_1"><text>"ROJO"</text></inputEntry>
+        <inputEntry id="IE_R1_2"><text></text></inputEntry>
+        <inputEntry id="IE_R1_3"><text></text></inputEntry>
+        <inputEntry id="IE_R1_4"><text></text></inputEntry>
+        <outputEntry id="OE_R1_1"><text>"ROJO"</text></outputEntry>
+        <outputEntry id="OE_R1_2"><text>"Bloqueo automático: incumplimiento crítico SLA P1 (&gt;=48h)"</text></outputEntry>
+      </rule>
+      <rule id="Rule_Global_Rojo_F2">
+        <inputEntry id="IE_R2_1"><text></text></inputEntry>
+        <inputEntry id="IE_R2_2"><text>"ROJO"</text></inputEntry>
+        <inputEntry id="IE_R2_3"><text></text></inputEntry>
+        <inputEntry id="IE_R2_4"><text></text></inputEntry>
+        <outputEntry id="OE_R2_1"><text>"ROJO"</text></outputEntry>
+        <outputEntry id="OE_R2_2"><text>"Bloqueo automático: riesgo de morosidad F2 (&gt;=6.0%)"</text></outputEntry>
+      </rule>
+      <rule id="Rule_Global_Rojo_Otros">
+        <inputEntry id="IE_R3_1"><text></text></inputEntry>
+        <inputEntry id="IE_R3_2"><text></text></inputEntry>
+        <inputEntry id="IE_R3_3"><text>"ROJO"</text></inputEntry>
+        <inputEntry id="IE_R3_4"><text></text></inputEntry>
+        <outputEntry id="OE_R3_1"><text>"ROJO"</text></outputEntry>
+        <outputEntry id="OE_R3_2"><text>"Alerta financiera ROE (&lt;=12%): requiere revisión gerencial"</text></outputEntry>
+      </rule>
+
+      <!-- Regla 2: Todo en VERDE aprueba flujo directo -->
+      <rule id="Rule_Global_Verde">
+        <inputEntry id="IE_V_1"><text>"VERDE"</text></inputEntry>
+        <inputEntry id="IE_V_2"><text>"VERDE"</text></inputEntry>
+        <inputEntry id="IE_V_3"><text>"VERDE"</text></inputEntry>
+        <inputEntry id="IE_V_4"><text>"VERDE"</text></inputEntry>
+        <outputEntry id="OE_V_1"><text>"VERDE"</text></outputEntry>
+        <outputEntry id="OE_V_2"><text>"Cumplimiento óptimo BSC: ejecución automática aprobada"</text></outputEntry>
+      </rule>
+
+      <!-- Regla 3: Cualquier combinación intermedia cae en AMBAR -->
+      <rule id="Rule_Global_Ambar">
+        <inputEntry id="IE_A_1"><text></text></inputEntry>
+        <inputEntry id="IE_A_2"><text></text></inputEntry>
+        <inputEntry id="IE_A_3"><text></text></inputEntry>
+        <inputEntry id="IE_A_4"><text></text></inputEntry>
+        <outputEntry id="OE_A_1"><text>"AMBAR"</text></outputEntry>
+        <outputEntry id="OE_A_2"><text>"Precaución BSC: escalar a Comité / Jefe de Área"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+
+  <!-- SUB-DECISIÓN 1: HORAS DE EVALUACIÓN (P1.01 - Menor es mejor) -->
+  <decision id="Decision_Horas_P1" name="Horas (P1.01)">
+    <decisionTable id="DT_Horas_P1" hitPolicy="FIRST">
+      <input id="In_Horas" label="Horas Ciclo">
+        <inputExpression id="InExpr_Horas" typeRef="number">
+          <text>horas_ciclo</text>
+        </inputExpression>
+      </input>
+      <output id="Out_Horas" name="semaforo_P1" typeRef="string" />
+      <rule id="R_H_Null"><inputEntry id="IE_HN"><text>null</text></inputEntry><outputEntry id="OE_HN"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_H_Verde"><inputEntry id="IE_HV"><text>&lt;= 12</text></inputEntry><outputEntry id="OE_HV"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_H_Ambar"><inputEntry id="IE_HA"><text>]12..48[</text></inputEntry><outputEntry id="OE_HA"><text>"AMBAR"</text></outputEntry></rule>
+      <rule id="R_H_Rojo"><inputEntry id="IE_HR"><text>&gt;= 48</text></inputEntry><outputEntry id="OE_HR"><text>"ROJO"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+
+  <!-- SUB-DECISIÓN 2: MOROSIDAD MYPE (F2.01 - Menor es mejor) -->
+  <decision id="Decision_Morosidad_F2" name="Morosidad (F2.01)">
+    <decisionTable id="DT_Morosidad_F2" hitPolicy="FIRST">
+      <input id="In_Mora" label="Tasa Morosidad (decimal, ej. 0.045)">
+        <inputExpression id="InExpr_Mora" typeRef="number">
+          <text>tasa_morosidad</text>
+        </inputExpression>
+      </input>
+      <output id="Out_Mora" name="semaforo_F2" typeRef="string" />
+      <rule id="R_M_Null"><inputEntry id="IE_MN"><text>null</text></inputEntry><outputEntry id="OE_MN"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_M_Verde"><inputEntry id="IE_MV"><text>&lt;= 0.045</text></inputEntry><outputEntry id="OE_MV"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_M_Ambar"><inputEntry id="IE_MA"><text>]0.045..0.06[</text></inputEntry><outputEntry id="OE_MA"><text>"AMBAR"</text></outputEntry></rule>
+      <rule id="R_M_Rojo"><inputEntry id="IE_MR"><text>&gt;= 0.06</text></inputEntry><outputEntry id="OE_MR"><text>"ROJO"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+
+  <!-- SUB-DECISIÓN 3: RENTABILIDAD ROE (F1.01 - Mayor es mejor) -->
+  <decision id="Decision_ROE_F1" name="ROE (F1.01)">
+    <decisionTable id="DT_ROE_F1" hitPolicy="FIRST">
+      <input id="In_ROE" label="ROE (decimal, ej. 0.16)">
+        <inputExpression id="InExpr_ROE" typeRef="number">
+          <text>roe_actual</text>
+        </inputExpression>
+      </input>
+      <output id="Out_ROE" name="semaforo_F1" typeRef="string" />
+      <rule id="R_R_Null"><inputEntry id="IE_RN"><text>null</text></inputEntry><outputEntry id="OE_RN"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_R_Verde"><inputEntry id="IE_RV"><text>&gt;= 0.16</text></inputEntry><outputEntry id="OE_RV"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_R_Ambar"><inputEntry id="IE_RA"><text>]0.12..0.16[</text></inputEntry><outputEntry id="OE_RA"><text>"AMBAR"</text></outputEntry></rule>
+      <rule id="R_R_Rojo"><inputEntry id="IE_RR"><text>&lt;= 0.12</text></inputEntry><outputEntry id="OE_RR"><text>"ROJO"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+
+  <!-- SUB-DECISIÓN 4: SATISFACCIÓN NPS (C2.01 - Mayor es mejor) -->
+  <decision id="Decision_NPS_C2" name="NPS (C2.01)">
+    <decisionTable id="DT_NPS_C2" hitPolicy="FIRST">
+      <input id="In_NPS" label="NPS (decimal, ej. 0.80)">
+        <inputExpression id="InExpr_NPS" typeRef="number">
+          <text>nps_actual</text>
+        </inputExpression>
+      </input>
+      <output id="Out_NPS" name="semaforo_C2" typeRef="string" />
+      <rule id="R_N_Null"><inputEntry id="IE_NN"><text>null</text></inputEntry><outputEntry id="OE_NN"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_N_Verde"><inputEntry id="IE_NV"><text>&gt;= 0.80</text></inputEntry><outputEntry id="OE_NV"><text>"VERDE"</text></outputEntry></rule>
+      <rule id="R_N_Ambar"><inputEntry id="IE_NA"><text>]0.60..0.80[</text></inputEntry><outputEntry id="OE_NA"><text>"AMBAR"</text></outputEntry></rule>
+      <rule id="R_N_Rojo"><inputEntry id="IE_NR"><text>&lt;= 0.60</text></inputEntry><outputEntry id="OE_NR"><text>"ROJO"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape id="Decision_Semaforo_BSC_di" dmnElementRef="Decision_Semaforo_BSC">
+        <dc:Bounds height="80" width="200" x="520" y="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="Decision_Horas_P1_di" dmnElementRef="Decision_Horas_P1">
+        <dc:Bounds height="80" width="180" x="160" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="InfoReq_Horas_di" dmnElementRef="InfoReq_Horas">
+        <di:waypoint x="250" y="290" />
+        <di:waypoint x="560" y="180" />
+        <di:waypoint x="560" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="Decision_Morosidad_F2_di" dmnElementRef="Decision_Morosidad_F2">
+        <dc:Bounds height="80" width="180" x="400" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="InfoReq_Morosidad_di" dmnElementRef="InfoReq_Morosidad">
+        <di:waypoint x="490" y="290" />
+        <di:waypoint x="600" y="180" />
+        <di:waypoint x="600" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="Decision_ROE_F1_di" dmnElementRef="Decision_ROE_F1">
+        <dc:Bounds height="80" width="180" x="640" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="InfoReq_ROE_di" dmnElementRef="InfoReq_ROE">
+        <di:waypoint x="730" y="290" />
+        <di:waypoint x="640" y="180" />
+        <di:waypoint x="640" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="Decision_NPS_C2_di" dmnElementRef="Decision_NPS_C2">
+        <dc:Bounds height="80" width="180" x="880" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="InfoReq_NPS_di" dmnElementRef="InfoReq_NPS">
+        <di:waypoint x="970" y="290" />
+        <di:waypoint x="680" y="180" />
+        <di:waypoint x="680" y="160" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
