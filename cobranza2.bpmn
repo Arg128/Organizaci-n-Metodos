@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_Cobranza_MYPE"
+                  targetNamespace="http://cajaarequipa.pe/bpmn/cobranza"
+                  exporter="Bizagi Modeler"
+                  exporterVersion="4.0">
+
+  <bpmn:collaboration id="Collaboration_Cobranza">
+    <bpmn:participant id="Participant_Cobranza" name="Caja Arequipa - Gestión de Cobranza Preventiva MYPE (P2)" processRef="Process_Cobranza_Preventiva_MYPE" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Cobranza_Preventiva_MYPE" name="Gestión de Cobranza Preventiva MYPE" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Cobranza">
+      <bpmn:lane id="Lane_Cob_Analytics" name="TI y Analytics - Motor Conductual (I3, P2)">
+        <bpmn:flowNodeRef>StartEvent_MoraTemprana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SegmentarRiesgo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AlertasOmnicanal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Dia15</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PagoDia15</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Cob_Gestor" name="Riesgos y Cobranzas / Gestor (P2, F2)">
+        <bpmn:flowNodeRef>Task_GestionTelefonica</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Dia29</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PagoDia30</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Cob_Core" name="Operaciones y Core Bancario (F2)">
+        <bpmn:flowNodeRef>Task_RegistrarRecuperacion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Normalizado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TraspasarCarteraVencida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_CobranzaJudicial</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <!-- CARRIL 1: TI Y ANALYTICS (I3, P2) -->
+    <bpmn:startEvent id="StartEvent_MoraTemprana" name="Cartera en Mora Temprana (1 a 29 días)">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_StartCobranza">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/P1D</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_SegmentarRiesgo" name="Segmentar Riesgo Conductual con Modelo IA (I3)">
+      <bpmn:documentation>Objetivo P2 e I3: Clasificar probabilidad de pago mediante modelos analíticos de conducta.</bpmn:documentation>
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:sendTask id="Task_AlertasOmnicanal" name="Enviar Alertas Tempranas Omnicanal (SMS/WA/App) (C2)">
+      <bpmn:documentation>Inductor P2: % de clientes alertados preventivamente antes del vencimiento de cuota.</bpmn:documentation>
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:intermediateCatchEvent id="Timer_Dia15" name="Espera Día 15 (¿Sigue en mora?)">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+      <bpmn:outgoing>Flow_C4</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_Dia15">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P15D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_PagoDia15" name="¿Pagó antes del Día 15?" default="Flow_Dia15_No">
+      <bpmn:incoming>Flow_C4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Dia15_Si</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Dia15_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- CARRIL 2: RIESGOS Y COBRANZAS / GESTOR (P2, F2) -->
+    <bpmn:userTask id="Task_GestionTelefonica" name="Realizar Gestión Telefónica y Acuerdo de Pago">
+      <bpmn:documentation>Gestión personalizada por el gestor de cobranza para asegurar recuperación antes del día 30.</bpmn:documentation>
+      <bpmn:incoming>Flow_Dia15_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_C5</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:intermediateCatchEvent id="Timer_Dia29" name="Límite Día 29 (Vence plazo preventivo)">
+      <bpmn:incoming>Flow_C5</bpmn:incoming>
+      <bpmn:outgoing>Flow_C6</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_Dia29">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_PagoDia30" name="¿Regularizó &lt; 30d? (Meta P2 ≥ 75%)" default="Flow_Dia30_No">
+      <bpmn:incoming>Flow_C6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Dia30_Si</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Dia30_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <!-- CARRIL 3: OPERACIONES Y CORE BANCARIO (F2) -->
+    <bpmn:serviceTask id="Task_RegistrarRecuperacion" name="Registrar Recuperación y Actualizar KPI P2">
+      <bpmn:documentation>Meta Verde P2: ≥ 75% de cartera en riesgo recuperada antes de los 30 días.</bpmn:documentation>
+      <bpmn:incoming>Flow_Dia15_Si</bpmn:incoming>
+      <bpmn:incoming>Flow_Dia30_Si</bpmn:incoming>
+      <bpmn:outgoing>Flow_C7</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Normalizado" name="Crédito Normalizado (Al día)">
+      <bpmn:incoming>Flow_C7</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_TraspasarCarteraVencida" name="Traspasar a Cartera Vencida y Provisiones SBS (F2)">
+      <bpmn:documentation>Objetivo F2: Control de morosidad (Meta Verde ≤ 4.5%, Rojo ≥ 6.0%). Registro de provisiones SBS.</bpmn:documentation>
+      <bpmn:incoming>Flow_Dia30_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_C8</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_CobranzaJudicial" name="Derivado a Cobranza Judicial (Mora ≥ 30d)">
+      <bpmn:incoming>Flow_C8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- FLUJOS DE SECUENCIA -->
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="StartEvent_MoraTemprana" targetRef="Task_SegmentarRiesgo" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_SegmentarRiesgo" targetRef="Task_AlertasOmnicanal" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Task_AlertasOmnicanal" targetRef="Timer_Dia15" />
+    <bpmn:sequenceFlow id="Flow_C4" sourceRef="Timer_Dia15" targetRef="Gateway_PagoDia15" />
+    <bpmn:sequenceFlow id="Flow_Dia15_Si" name="Sí" sourceRef="Gateway_PagoDia15" targetRef="Task_RegistrarRecuperacion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">regularizado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Dia15_No" name="No" sourceRef="Gateway_PagoDia15" targetRef="Task_GestionTelefonica" />
+    <bpmn:sequenceFlow id="Flow_C5" sourceRef="Task_GestionTelefonica" targetRef="Timer_Dia29" />
+    <bpmn:sequenceFlow id="Flow_C6" sourceRef="Timer_Dia29" targetRef="Gateway_PagoDia30" />
+    <bpmn:sequenceFlow id="Flow_Dia30_Si" name="Sí (Meta ≥ 75%)" sourceRef="Gateway_PagoDia30" targetRef="Task_RegistrarRecuperacion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">regularizado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Dia30_No" name="No (Mora ≥ 30d)" sourceRef="Gateway_PagoDia30" targetRef="Task_TraspasarCarteraVencida" />
+    <bpmn:sequenceFlow id="Flow_C7" sourceRef="Task_RegistrarRecuperacion" targetRef="EndEvent_Normalizado" />
+    <bpmn:sequenceFlow id="Flow_C8" sourceRef="Task_TraspasarCarteraVencida" targetRef="EndEvent_CobranzaJudicial" />
+  </bpmn:process>
+
+  <!-- DIAGRAMA VISUAL (BPMNDI) -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Cobranza">
+    <bpmndi:BPMNPlane id="BPMNPlane_Cobranza" bpmnElement="Collaboration_Cobranza">
+      <bpmndi:BPMNShape id="Shape_Participant_Cobranza" bpmnElement="Participant_Cobranza" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1180" height="540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Cob_Analytics" bpmnElement="Lane_Cob_Analytics" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1150" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Cob_Gestor" bpmnElement="Lane_Cob_Gestor" isHorizontal="true">
+        <dc:Bounds x="190" y="250" width="1150" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Cob_Core" bpmnElement="Lane_Cob_Core" isHorizontal="true">
+        <dc:Bounds x="190" y="420" width="1150" height="200" />
+      </bpmndi:BPMNShape>
+
+      <!-- Elementos Analytics -->
+      <bpmndi:BPMNShape id="Shape_Start_Mora" bpmnElement="StartEvent_MoraTemprana">
+        <dc:Bounds x="252" y="147" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="228" y="190" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SegmentarRiesgo" bpmnElement="Task_SegmentarRiesgo">
+        <dc:Bounds x="340" y="125" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_AlertasOmnicanal" bpmnElement="Task_AlertasOmnicanal">
+        <dc:Bounds x="510" y="125" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_Dia15" bpmnElement="Timer_Dia15">
+        <dc:Bounds x="682" y="147" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="658" y="190" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PagoDia15" bpmnElement="Gateway_PagoDia15" isMarkerVisible="true">
+        <dc:Bounds x="775" y="140" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="103" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Elementos Gestor -->
+      <bpmndi:BPMNShape id="Shape_GestionTelefonica" bpmnElement="Task_GestionTelefonica">
+        <dc:Bounds x="740" y="295" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_Dia29" bpmnElement="Timer_Dia29">
+        <dc:Bounds x="912" y="317" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="888" y="360" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PagoDia30" bpmnElement="Gateway_PagoDia30" isMarkerVisible="true">
+        <dc:Bounds x="1005" y="310" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="986" y="273" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Elementos Core -->
+      <bpmndi:BPMNShape id="Shape_RegistrarRecuperacion" bpmnElement="Task_RegistrarRecuperacion">
+        <dc:Bounds x="970" y="445" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Normalizado" bpmnElement="EndEvent_Normalizado">
+        <dc:Bounds x="1152" y="467" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TraspasarCartera" bpmnElement="Task_TraspasarCarteraVencida">
+        <dc:Bounds x="1110" y="530" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Judicial" bpmnElement="EndEvent_CobranzaJudicial">
+        <dc:Bounds x="1272" y="552" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Edge_C1" bpmnElement="Flow_C1">
+        <di:waypoint x="288" y="165" />
+        <di:waypoint x="340" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C2" bpmnElement="Flow_C2">
+        <di:waypoint x="460" y="165" />
+        <di:waypoint x="510" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C3" bpmnElement="Flow_C3">
+        <di:waypoint x="630" y="165" />
+        <di:waypoint x="682" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C4" bpmnElement="Flow_C4">
+        <di:waypoint x="718" y="165" />
+        <di:waypoint x="775" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Dia15_Si" bpmnElement="Flow_Dia15_Si">
+        <di:waypoint x="825" y="165" />
+        <di:waypoint x="950" y="165" />
+        <di:waypoint x="950" y="485" />
+        <di:waypoint x="970" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Dia15_No" bpmnElement="Flow_Dia15_No">
+        <di:waypoint x="800" y="190" />
+        <di:waypoint x="800" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C5" bpmnElement="Flow_C5">
+        <di:waypoint x="860" y="335" />
+        <di:waypoint x="912" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C6" bpmnElement="Flow_C6">
+        <di:waypoint x="948" y="335" />
+        <di:waypoint x="1005" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Dia30_Si" bpmnElement="Flow_Dia30_Si">
+        <di:waypoint x="1030" y="360" />
+        <di:waypoint x="1030" y="445" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Dia30_No" bpmnElement="Flow_Dia30_No">
+        <di:waypoint x="1055" y="335" />
+        <di:waypoint x="1170" y="335" />
+        <di:waypoint x="1170" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C7" bpmnElement="Flow_C7">
+        <di:waypoint x="1090" y="485" />
+        <di:waypoint x="1152" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_C8" bpmnElement="Flow_C8">
+        <di:waypoint x="1230" y="570" />
+        <di:waypoint x="1272" y="570" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

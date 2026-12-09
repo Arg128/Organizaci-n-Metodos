@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="Definitions_14n7n07" name="DRD" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <decision id="Decision_1k4o7ga" name="TABLA DE INDICADORES">
+    <variable id="Variable_1" name="TABLA DE INDICADORES" typeRef="Any" />
+    <informationRequirement id="InformationRequirement_0jv9lu4">
+      <requiredDecision href="#Decision_15nvp24" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_1lnq2pb">
+      <requiredDecision href="#Decision_0vrkpy5" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_1c6d6k4">
+      <requiredDecision href="#Decision_00s6du3" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_0lavf4o">
+      <requiredDecision href="#Decision_0nvnbts" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_1wrcnx1">
+      <input id="Input_1">
+        <inputExpression id="InputExpression_1" typeRef="string">
+          <text>= date(today()) &lt; 14</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" name="Verde" typeRef="string" />
+    </decisionTable>
+  </decision>
+  <decision id="Decision_15nvp24" name="Morosidad" />
+  <decision id="Decision_0vrkpy5" name="ROE" />
+  <decision id="Decision_00s6du3" name="Horas" />
+  <decision id="Decision_0nvnbts" name="NSP" />
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape id="Decision_1k4o7ga_di" dmnElementRef="Decision_1k4o7ga">
+        <dc:Bounds height="80" width="180" x="530" y="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_0s0za0b" dmnElementRef="Decision_15nvp24">
+        <dc:Bounds height="80" width="180" x="400" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_1lixgja" dmnElementRef="InformationRequirement_0jv9lu4">
+        <di:waypoint x="490" y="290" />
+        <di:waypoint x="602" y="180" />
+        <di:waypoint x="602" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="DMNShape_123l44o" dmnElementRef="Decision_0vrkpy5">
+        <dc:Bounds height="80" width="180" x="640" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_0wpu68t" dmnElementRef="InformationRequirement_1lnq2pb">
+        <di:waypoint x="730" y="290" />
+        <di:waypoint x="638" y="180" />
+        <di:waypoint x="638" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="DMNShape_1xt76z4" dmnElementRef="Decision_00s6du3">
+        <dc:Bounds height="80" width="180" x="160" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_09ktp6g" dmnElementRef="InformationRequirement_1c6d6k4">
+        <di:waypoint x="250" y="290" />
+        <di:waypoint x="566" y="180" />
+        <di:waypoint x="566" y="160" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNShape id="DMNShape_1xococ8" dmnElementRef="Decision_0nvnbts">
+        <dc:Bounds height="80" width="180" x="880" y="290" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_1mfvino" dmnElementRef="InformationRequirement_0lavf4o">
+        <di:waypoint x="970" y="290" />
+        <di:waypoint x="674" y="180" />
+        <di:waypoint x="674" y="160" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

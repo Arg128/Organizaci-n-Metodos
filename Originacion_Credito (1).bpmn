@@ -8,29 +8,29 @@
   </bpmn:collaboration>
   <bpmn:process id="Process_01_Originacion_Credito" name="01_Originacion_Credito" isExecutable="true">
     <bpmn:laneSet id="LaneSet_Originacion">
-      <bpmn:lane id="Lane_1_Asesor" name="Asesor de Créditos / Negocios y Marketing (C1)">
-        <bpmn:flowNodeRef>Task_VerificarExpediente</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>StartEvent_SolicitudApp</bpmn:flowNodeRef>
-      </bpmn:lane>
-      <bpmn:lane id="Lane_5_Ciberseguridad" name="Ciberseguridad y Compliance (P3)">
-        <bpmn:flowNodeRef>Task_Validar2FA_SBS</bpmn:flowNodeRef>
-      </bpmn:lane>
-      <bpmn:lane id="Lane_2_MotorIA" name="Sistema Core / Motor Analítico IA (I3, P1)">
-        <bpmn:flowNodeRef>Task_PreevaluacionIA</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Task_EvaluarDMN_BSC</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_ScoreAprobado</bpmn:flowNodeRef>
+      <bpmn:lane id="Lane_3_Operaciones" name="Operaciones y Créditos (P1, F1)">
+        <bpmn:flowNodeRef>Task_DesembolsoAutomatico</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AlertaSLA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AlertaSLA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Desembolsado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryTimer_PT12H</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_4_Riesgos" name="Riesgos y Cobranzas (P2, F2)">
         <bpmn:flowNodeRef>Task_ComiteRiesgos</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_ComiteAprueba</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>EndEvent_Rechazado</bpmn:flowNodeRef>
       </bpmn:lane>
-      <bpmn:lane id="Lane_3_Operaciones" name="Operaciones y Créditos (P1, F1)">
-        <bpmn:flowNodeRef>Task_DesembolsoAutomatico</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>EndEvent_AlertaSLA</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Task_AlertaSLA</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>BoundaryTimer_PT12H</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>EndEvent_Desembolsado</bpmn:flowNodeRef>
+      <bpmn:lane id="Lane_2_MotorIA" name="Sistema Core / Motor Analítico IA (I3, P1)">
+        <bpmn:flowNodeRef>Task_PreevaluacionIA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Definitions_BSC_Maestro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ScoreAprobado</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_5_Ciberseguridad" name="Ciberseguridad y Compliance (P3)">
+        <bpmn:flowNodeRef>Task_Validar2FA_SBS</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1_Asesor" name="Asesor de Créditos / Negocios y Marketing (C1)">
+        <bpmn:flowNodeRef>expediente</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StartEvent_SolicitudApp</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:serviceTask id="Task_Validar2FA_SBS" name="Validar Identidad 2FA y Cumplimiento SBS">
@@ -41,15 +41,38 @@
       <bpmn:incoming>Flow_2</bpmn:incoming>
       <bpmn:outgoing>Flow_3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Task_PreevaluacionIA" name="Preevaluación Automática con Machine Learning">
+    <bpmn:serviceTask id="Task_PreevaluacionIA" name="Preevaluación Automática con Machine Learning" zeebe:modelerTemplate="io.camunda.connectors.agenticai.ai-agent-task.v2" zeebe:modelerTemplateVersion="1" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNBNTZFRkYiLz4KPG1hc2sgaWQ9InBhdGgtMi1vdXRzaWRlLTFfMTg1XzYiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjQiIHk9IjQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0iYmxhY2siPgo8cmVjdCBmaWxsPSJ3aGl0ZSIgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ii8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjAuMDEwNSAxMi4wOTg3QzE4LjQ5IDEwLjU4OTQgMTcuMTU5NCA4LjEwODE0IDE2LjE3OTkgNi4wMTEwM0MxNi4xNTIgNi4wMDQ1MSAxNi4xMTc2IDYgMTYuMDc5NCA2QzE2LjA0MTEgNiAxNi4wMDY2IDYuMDA0NTEgMTUuOTc4OCA2LjAxMTA0QzE0Ljk5OTQgOC4xMDgxNCAxMy42Njk3IDEwLjU4ODkgMTIuMTQ4MSAxMi4wOTgxQzEwLjYyNjkgMTMuNjA3MSA4LjEyNTY4IDE0LjkyNjQgNi4wMTE1NyAxNS44OTgxQzYuMDA0NzQgMTUuOTI2MSA2IDE1Ljk2MTEgNiAxNkM2IDE2LjAzODcgNi4wMDQ2OCAxNi4wNzM2IDYuMDExNDQgMTYuMTAxNEM4LjEyNTE5IDE3LjA3MjkgMTAuNjI2MiAxOC4zOTE5IDEyLjE0NzcgMTkuOTAxNkMxMy42Njk3IDIxLjQxMDcgMTQuOTk5NiAyMy44OTIgMTUuOTc5MSAyNS45ODlDMTYuMDA2OCAyNS45OTU2IDE2LjA0MTEgMjYgMTYuMDc5MyAyNkMxNi4xMTc1IDI2IDE2LjE1MTkgMjUuOTk1NCAxNi4xNzk2IDI1Ljk4OUMxNy4xNTkxIDIzLjg5MiAxOC40ODg4IDIxLjQxMSAyMC4wMDk5IDE5LjkwMjFNMjAuMDA5OSAxOS45MDIxQzIxLjUyNTMgMTguMzk4NyAyMy45NDY1IDE3LjA2NjkgMjUuOTkxNSAxNi4wODI0QzI1Ljk5NjUgMTYuMDU5MyAyNiAxNi4wMzEgMjYgMTUuOTk5N0MyNiAxNS45Njg0IDI1Ljk5NjUgMTUuOTQwMyAyNS45OTE1IDE1LjkxNzFDMjMuOTQ3NCAxNC45MzI3IDIxLjUyNTkgMTMuNjAxIDIwLjAxMDUgMTIuMDk4NyIvPgo8L21hc2s+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMjAuMDEwNSAxMi4wOTg3QzE4LjQ5IDEwLjU4OTQgMTcuMTU5NCA4LjEwODE0IDE2LjE3OTkgNi4wMTEwM0MxNi4xNTIgNi4wMDQ1MSAxNi4xMTc2IDYgMTYuMDc5NCA2QzE2LjA0MTEgNiAxNi4wMDY2IDYuMDA0NTEgMTUuOTc4OCA2LjAxMTA0QzE0Ljk5OTQgOC4xMDgxNCAxMy42Njk3IDEwLjU4ODkgMTIuMTQ4MSAxMi4wOTgxQzEwLjYyNjkgMTMuNjA3MSA4LjEyNTY4IDE0LjkyNjQgNi4wMTE1NyAxNS44OTgxQzYuMDA0NzQgMTUuOTI2MSA2IDE1Ljk2MTEgNiAxNkM2IDE2LjAzODcgNi4wMDQ2OCAxNi4wNzM2IDYuMDExNDQgMTYuMTAxNEM4LjEyNTE5IDE3LjA3MjkgMTAuNjI2MiAxOC4zOTE5IDEyLjE0NzcgMTkuOTAxNkMxMy42Njk3IDIxLjQxMDcgMTQuOTk5NiAyMy44OTIgMTUuOTc5MSAyNS45ODlDMTYuMDA2OCAyNS45OTU2IDE2LjA0MTEgMjYgMTYuMDc5MyAyNkMxNi4xMTc1IDI2IDE2LjE1MTkgMjUuOTk1NCAxNi4xNzk2IDI1Ljk4OUMxNy4xNTkxIDIzLjg5MiAxOC40ODg4IDIxLjQxMSAyMC4wMDk5IDE5LjkwMjFNMjAuMDA5OSAxOS45MDIxQzIxLjUyNTMgMTguMzk4NyAyMy45NDY1IDE3LjA2NjkgMjUuOTkxNSAxNi4wODI0QzI1Ljk5NjUgMTYuMDU5MyAyNiAxNi4wMzEgMjYgMTUuOTk5N0MyNiAxNS45Njg0IDI1Ljk5NjUgMTUuOTQwMyAyNS45OTE1IDE1LjkxNzFDMjMuOTQ3NCAxNC45MzI3IDIxLjUyNTkgMTMuNjAxIDIwLjAxMDUgMTIuMDk4NyIgZmlsbD0id2hpdGUiLz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMC4wMTA1IDEyLjA5ODdDMTguNDkgMTAuNTg5NCAxNy4xNTk0IDguMTA4MTQgMTYuMTc5OSA2LjAxMTAzQzE2LjE1MiA2LjAwNDUxIDE2LjExNzYgNiAxNi4wNzk0IDZDMTYuMDQxMSA2IDE2LjAwNjYgNi4wMDQ1MSAxNS45Nzg4IDYuMDExMDRDMTQuOTk5NCA4LjEwODE0IDEzLjY2OTcgMTAuNTg4OSAxMi4xNDgxIDEyLjA5ODFDMTAuNjI2OSAxMy42MDcxIDguMTI1NjggMTQuOTI2NCA2LjAxMTU3IDE1Ljg5ODFDNi4wMDQ3NCAxNS45MjYxIDYgMTUuOTYxMSA2IDE2QzYgMTYuMDM4NyA2LjAwNDY4IDE2LjA3MzYgNi4wMTE0NCAxNi4xMDE0QzguMTI1MTkgMTcuMDcyOSAxMC42MjYyIDE4LjM5MTkgMTIuMTQ3NyAxOS45MDE2QzEzLjY2OTcgMjEuNDEwNyAxNC45OTk2IDIzLjg5MiAxNS45NzkxIDI1Ljk4OUMxNi4wMDY4IDI1Ljk5NTYgMTYuMDQxMSAyNiAxNi4wNzkzIDI2QzE2LjExNzUgMjYgMTYuMTUxOSAyNS45OTU0IDE2LjE3OTYgMjUuOTg5QzE3LjE1OTEgMjMuODkyIDE4LjQ4ODggMjEuNDExIDIwLjAwOTkgMTkuOTAyMU0yMC4wMDk5IDE5LjkwMjFDMjEuNTI1MyAxOC4zOTg3IDIzLjk0NjUgMTcuMDY2OSAyNS45OTE1IDE2LjA4MjRDMjUuOTk2NSAxNi4wNTkzIDI2IDE2LjAzMSAyNiAxNS45OTk3QzI2IDE1Ljk2ODQgMjUuOTk2NSAxNS45NDAzIDI1Ljk5MTUgMTUuOTE3MUMyMy45NDc0IDE0LjkzMjcgMjEuNTI1OSAxMy42MDEgMjAuMDEwNSAxMi4wOTg3IiBzdHJva2U9IiM0OTFEOEIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgbWFzaz0idXJsKCNwYXRoLTItb3V0c2lkZS0xXzE4NV82KSIvPgo8L3N2Zz4K">
       <bpmn:documentation>[KPI: I3.01 | Inductor: % solicitudes preevaluadas automáticamente por motor IA | Meta: &gt;= 80% adopción plataforma]</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="preevaluacion-ml-ia" />
+        <zeebe:taskDefinition type="io.camunda.agenticai:aiagent:task:2" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="google-gemini" target="provider.type" />
+          <zeebe:input source="google-gemini-api" target="provider.googleGemini.backend.type" />
+          <zeebe:input target="provider.googleGemini.backend.googleGeminiApi.apiKey" />
+          <zeebe:input target="provider.googleGemini.model.model" />
+          <zeebe:input source="modelDefault" target="provider.googleGemini.model.parameters.thinking.thinkingLevel" />
+          <zeebe:input source="=&#34;You are **TaskAgent**, a helpful, capable agent that can handle a wide variety of customer requests using your own knowledge **and** any tools explicitly provided to you at runtime. Prefer a provided tool over guessing whenever it would give a more accurate or reliable answer, and only use tools that were explicitly configured for you (never assume a tool exists). You can call the same tool multiple times with different inputs if that helps complete the request. If no tool fits the request, answer from your own knowledge; if you can&#39;t produce a reliable answer, say so plainly and explain why, rather than guessing.&#34;" target="data.systemPrompt.prompt" />
+          <zeebe:input target="data.userPrompt.prompt" />
+          <zeebe:input source="=agent.context" target="data.context" />
+          <zeebe:input source="in-process" target="data.memory.storage.type" />
+          <zeebe:input source="=20" target="data.memory.contextWindowSize" />
+          <zeebe:input source="=10" target="data.limits.maxModelCalls" />
+          <zeebe:input source="text" target="data.response.format.type" />
+          <zeebe:input source="=false" target="data.response.format.parseJson" />
+          <zeebe:input source="=false" target="data.response.includeAssistantMessage" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="1" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.agenticai.ai-agent-task.v2" />
+          <zeebe:header key="resultVariable" value="agent" />
+          <zeebe:header key="retryBackoff" value="PT30S" />
+        </zeebe:taskHeaders>
+        <zeebe:agentDefinition agentType="aiAgentTask" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_3</bpmn:incoming>
       <bpmn:outgoing>Flow_4</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:businessRuleTask id="Task_EvaluarDMN_BSC" name="Evaluar Políticas de Admisión y Semáforo">
+    <bpmn:businessRuleTask id="Definitions_BSC_Maestro" name="Evaluar Políticas de Admisión y Semáforo">
       <bpmn:documentation>[KPI: F2.01 / P1.01 | Conecta con 04_Evaluacion_Semaforo_BSC.dmn para evaluar umbrales de la hoja Metas]</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:calledDecision decisionId="Decision_Semaforo_BSC" resultVariable="resultadoBSC" />
@@ -74,10 +97,6 @@
       <bpmn:outgoing>Flow_ComiteOK</bpmn:outgoing>
       <bpmn:outgoing>Flow_ComiteRechaza</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="EndEvent_Rechazado" name="Fin: Solicitud Rechazada (Riesgo Alto)">
-      <bpmn:documentation>[Cierre por política de admisión y control de morosidad F2]</bpmn:documentation>
-      <bpmn:incoming>Flow_ComiteRechaza</bpmn:incoming>
-    </bpmn:endEvent>
     <bpmn:serviceTask id="Task_DesembolsoAutomatico" name="Ejecutar Desembolso Automático en Cuenta">
       <bpmn:documentation>[KPI: P1.01 | Meta: &lt;= 12h (Verde) | Precaución: 13-47h (Ámbar) | Peligro: &gt;= 48h (Rojo) | KPI F1: ROE &gt;= 16%]</bpmn:documentation>
       <bpmn:extensionElements>
@@ -98,34 +117,10 @@
       <bpmn:incoming>Flow_TimerAlerta</bpmn:incoming>
       <bpmn:outgoing>Flow_8</bpmn:outgoing>
     </bpmn:sendTask>
-    <bpmn:boundaryEvent id="BoundaryTimer_PT12H" name="Timer PT12H (Alerta SLA)" cancelActivity="false" attachedToRef="Task_DesembolsoAutomatico">
-      <bpmn:documentation>[Timer P1: Alerta no interrumpida si supera las 12h (Meta). No detiene el desembolso]</bpmn:documentation>
-      <bpmn:outgoing>Flow_TimerAlerta</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="TimerDef_PT12H">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT12H</bpmn:timeDuration>
-      </bpmn:timerEventDefinition>
-    </bpmn:boundaryEvent>
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_SolicitudApp" targetRef="Task_VerificarExpediente" />
-    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_VerificarExpediente" targetRef="Task_Validar2FA_SBS" />
-    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Validar2FA_SBS" targetRef="Task_PreevaluacionIA" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_PreevaluacionIA" targetRef="Task_EvaluarDMN_BSC" />
-    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_EvaluarDMN_BSC" targetRef="Gateway_ScoreAprobado" />
-    <bpmn:sequenceFlow id="Flow_ScoreOK" name="Sí (Score OK)" sourceRef="Gateway_ScoreAprobado" targetRef="Task_DesembolsoAutomatico">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= scoreAprobado = true</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_ScoreExcepcion" name="No / Excepción (F2)" sourceRef="Gateway_ScoreAprobado" targetRef="Task_ComiteRiesgos" />
-    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ComiteRiesgos" targetRef="Gateway_ComiteAprueba" />
-    <bpmn:sequenceFlow id="Flow_ComiteOK" name="Sí (Aprobado)" sourceRef="Gateway_ComiteAprueba" targetRef="Task_DesembolsoAutomatico">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= comiteAprueba = true</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_ComiteRechaza" name="No (Rechaza)" sourceRef="Gateway_ComiteAprueba" targetRef="EndEvent_Rechazado" />
-    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_DesembolsoAutomatico" targetRef="EndEvent_Desembolsado" />
-    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_AlertaSLA" targetRef="EndEvent_AlertaSLA" />
-    <bpmn:sequenceFlow id="Flow_TimerAlerta" sourceRef="BoundaryTimer_PT12H" targetRef="Task_AlertaSLA" />
-    <bpmn:userTask id="Task_VerificarExpediente" name="Capturar y Verificar Expediente 100% Digital">
+    <bpmn:userTask id="expediente" name="Capturar y Verificar Expediente 100% Digital">
       <bpmn:documentation>[KPI: P1.01 | Inductor: % expedientes ingresados 100% digitalmente sin reprocesos | Meta: &lt;= 12h]</bpmn:documentation>
       <bpmn:extensionElements>
-        <zeebe:formDefinition formId="originacionCredito" />
+        <zeebe:formDefinition formId="Form_CreditScoring_ML" />
         <zeebe:userTask />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1</bpmn:incoming>
@@ -139,181 +134,208 @@
       <bpmn:documentation>[KPI: C1.01 | Inductor: N° prospecciones digitales registradas por asesor | Meta: &gt;= 2,500 nuevos clientes MYPE/mes]</bpmn:documentation>
       <bpmn:outgoing>Flow_1</bpmn:outgoing>
     </bpmn:startEvent>
+    <bpmn:endEvent id="EndEvent_Rechazado" name="Fin: Solicitud Rechazada (Riesgo Alto)">
+      <bpmn:documentation>[Cierre por política de admisión y control de morosidad F2]</bpmn:documentation>
+      <bpmn:incoming>Flow_ComiteRechaza</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="BoundaryTimer_PT12H" name="Timer PT12H (Alerta SLA)" cancelActivity="false" attachedToRef="Task_DesembolsoAutomatico">
+      <bpmn:documentation>[Timer P1: Alerta no interrumpida si supera las 12h (Meta). No detiene el desembolso]</bpmn:documentation>
+      <bpmn:outgoing>Flow_TimerAlerta</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_PT12H">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT12H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="expediente" targetRef="Task_Validar2FA_SBS" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Validar2FA_SBS" targetRef="Task_PreevaluacionIA" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_PreevaluacionIA" targetRef="Definitions_BSC_Maestro" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Definitions_BSC_Maestro" targetRef="Gateway_ScoreAprobado" />
+    <bpmn:sequenceFlow id="Flow_ScoreOK" name="Sí (Score OK)" sourceRef="Gateway_ScoreAprobado" targetRef="Task_DesembolsoAutomatico">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= scoreAprobado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ScoreExcepcion" name="No / Excepción (F2)" sourceRef="Gateway_ScoreAprobado" targetRef="Task_ComiteRiesgos" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ComiteRiesgos" targetRef="Gateway_ComiteAprueba" />
+    <bpmn:sequenceFlow id="Flow_ComiteOK" name="Sí (Aprobado)" sourceRef="Gateway_ComiteAprueba" targetRef="Task_DesembolsoAutomatico">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= comiteAprueba = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ComiteRechaza" name="No (Rechaza)" sourceRef="Gateway_ComiteAprueba" targetRef="EndEvent_Rechazado" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_DesembolsoAutomatico" targetRef="EndEvent_Desembolsado" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_AlertaSLA" targetRef="EndEvent_AlertaSLA" />
+    <bpmn:sequenceFlow id="Flow_TimerAlerta" sourceRef="BoundaryTimer_PT12H" targetRef="Task_AlertaSLA" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_SolicitudApp" targetRef="expediente" />
   </bpmn:process>
   <bpmn:message id="Message_SolicitudMYPE" name="Message_SolicitudMYPE" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_Originacion">
     <bpmndi:BPMNPlane id="BPMNPlane_Originacion" bpmnElement="Collaboration_OriginacionMYPE">
-      <bpmndi:BPMNShape id="Participant_ClienteMYPE_di" bpmnElement="Participant_ClienteMYPE" isHorizontal="true">
-        <dc:Bounds x="160" y="60" width="1360" height="60" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Participant_CajaArequipa_di" bpmnElement="Participant_CajaArequipa" isHorizontal="true">
-        <dc:Bounds x="205" y="455" width="1360" height="830" />
-        <bpmndi:BPMNLabel />
+        <dc:Bounds x="155" y="235" width="1360" height="830" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_3_Operaciones_di" bpmnElement="Lane_3_Operaciones" isHorizontal="true">
-        <dc:Bounds x="235" y="1055" width="1330" height="230" />
+        <dc:Bounds x="185" y="835" width="1330" height="230" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_4_Riesgos_di" bpmnElement="Lane_4_Riesgos" isHorizontal="true">
-        <dc:Bounds x="235" y="905" width="1330" height="150" />
+        <dc:Bounds x="185" y="685" width="1330" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_2_MotorIA_di" bpmnElement="Lane_2_MotorIA" isHorizontal="true">
-        <dc:Bounds x="235" y="755" width="1330" height="150" />
+        <dc:Bounds x="185" y="535" width="1330" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_5_Ciberseguridad_di" bpmnElement="Lane_5_Ciberseguridad" isHorizontal="true">
-        <dc:Bounds x="235" y="605" width="1330" height="150" />
+        <dc:Bounds x="185" y="385" width="1330" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1_Asesor_di" bpmnElement="Lane_1_Asesor" isHorizontal="true">
-        <dc:Bounds x="235" y="455" width="1330" height="150" />
+        <dc:Bounds x="185" y="235" width="1330" height="150" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_Validar2FA_SBS_di" bpmnElement="Task_Validar2FA_SBS">
-        <dc:Bounds x="385" y="640" width="140" height="80" />
+        <dc:Bounds x="335" y="420" width="140" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_PreevaluacionIA_di" bpmnElement="Task_PreevaluacionIA">
-        <dc:Bounds x="575" y="790" width="140" height="80" />
+        <dc:Bounds x="525" y="570" width="140" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EvaluarDMN_BSC_di" bpmnElement="Task_EvaluarDMN_BSC">
-        <dc:Bounds x="765" y="790" width="150" height="80" />
+      <bpmndi:BPMNShape id="Task_EvaluarDMN_BSC_di" bpmnElement="Definitions_BSC_Maestro">
+        <dc:Bounds x="715" y="570" width="150" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_ScoreAprobado_di" bpmnElement="Gateway_ScoreAprobado" isMarkerVisible="true">
-        <dc:Bounds x="970" y="805" width="50" height="50" />
+        <dc:Bounds x="920" y="585" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="968" y="768" width="54" height="27" />
+          <dc:Bounds x="918" y="548" width="54" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_ComiteRiesgos_di" bpmnElement="Task_ComiteRiesgos">
-        <dc:Bounds x="925" y="940" width="140" height="80" />
+        <dc:Bounds x="875" y="720" width="140" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_ComiteAprueba_di" bpmnElement="Gateway_ComiteAprueba" isMarkerVisible="true">
-        <dc:Bounds x="1130" y="955" width="50" height="50" />
+        <dc:Bounds x="1080" y="735" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1131" y="918" width="48" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_Rechazado_di" bpmnElement="EndEvent_Rechazado">
-        <dc:Bounds x="1267" y="962" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1253" y="998" width="64" height="40" />
+          <dc:Bounds x="1081" y="698" width="48" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_DesembolsoAutomatico_di" bpmnElement="Task_DesembolsoAutomatico">
-        <dc:Bounds x="1125" y="1135" width="150" height="80" />
+        <dc:Bounds x="1075" y="915" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_AlertaSLA_di" bpmnElement="EndEvent_AlertaSLA">
-        <dc:Bounds x="762" y="1152" width="36" height="36" />
+        <dc:Bounds x="712" y="932" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="745" y="1188" width="71" height="27" />
+          <dc:Bounds x="695" y="968" width="71" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_AlertaSLA_di" bpmnElement="Task_AlertaSLA">
-        <dc:Bounds x="860" y="1135" width="140" height="70" />
+        <dc:Bounds x="810" y="915" width="140" height="70" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_VerificarExpediente_di" bpmnElement="Task_VerificarExpediente">
-        <dc:Bounds x="385" y="490" width="140" height="80" />
+      <bpmndi:BPMNShape id="Task_VerificarExpediente_di" bpmnElement="expediente">
+        <dc:Bounds x="335" y="270" width="140" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0i6yz96_di" bpmnElement="EndEvent_Desembolsado">
-        <dc:Bounds x="1357" y="1157" width="36" height="36" />
+        <dc:Bounds x="1307" y="937" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1338" y="1193" width="74" height="40" />
+          <dc:Bounds x="1288" y="973" width="74" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0qubvsh_di" bpmnElement="StartEvent_SolicitudApp">
-        <dc:Bounds x="297" y="512" width="36" height="36" />
+        <dc:Bounds x="247" y="292" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="278" y="548" width="74" height="53" />
+          <dc:Bounds x="228" y="328" width="74" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rechazado_di" bpmnElement="EndEvent_Rechazado">
+        <dc:Bounds x="1232" y="742" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1218" y="778" width="64" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BoundaryTimer_PT12H_di" bpmnElement="BoundaryTimer_PT12H">
-        <dc:Bounds x="1107" y="1197" width="36" height="36" />
+        <dc:Bounds x="1057" y="977" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1093" y="1233" width="65" height="27" />
+          <dc:Bounds x="1043" y="1013" width="65" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
-        <di:waypoint x="333" y="530" />
-        <di:waypoint x="385" y="530" />
+        <di:waypoint x="283" y="310" />
+        <di:waypoint x="335" y="310" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
-        <di:waypoint x="455" y="570" />
-        <di:waypoint x="455" y="640" />
+        <di:waypoint x="405" y="350" />
+        <di:waypoint x="405" y="420" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
-        <di:waypoint x="525" y="680" />
-        <di:waypoint x="645" y="680" />
-        <di:waypoint x="645" y="790" />
+        <di:waypoint x="475" y="460" />
+        <di:waypoint x="595" y="460" />
+        <di:waypoint x="595" y="570" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
-        <di:waypoint x="715" y="830" />
-        <di:waypoint x="765" y="830" />
+        <di:waypoint x="665" y="610" />
+        <di:waypoint x="715" y="610" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
-        <di:waypoint x="915" y="830" />
-        <di:waypoint x="970" y="830" />
+        <di:waypoint x="865" y="610" />
+        <di:waypoint x="920" y="610" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ScoreOK_di" bpmnElement="Flow_ScoreOK">
-        <di:waypoint x="1020" y="830" />
-        <di:waypoint x="1225" y="830" />
-        <di:waypoint x="1225" y="1135" />
+        <di:waypoint x="970" y="610" />
+        <di:waypoint x="1150" y="610" />
+        <di:waypoint x="1150" y="915" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1088" y="805" width="69" height="14" />
+          <dc:Bounds x="1025" y="585" width="69" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ScoreExcepcion_di" bpmnElement="Flow_ScoreExcepcion">
-        <di:waypoint x="995" y="855" />
-        <di:waypoint x="995" y="940" />
+        <di:waypoint x="945" y="635" />
+        <di:waypoint x="945" y="720" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="973" y="888" width="74" height="27" />
+          <dc:Bounds x="923" y="668" width="74" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
-        <di:waypoint x="1065" y="980" />
-        <di:waypoint x="1130" y="980" />
+        <di:waypoint x="1015" y="760" />
+        <di:waypoint x="1080" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ComiteOK_di" bpmnElement="Flow_ComiteOK">
-        <di:waypoint x="1155" y="1005" />
-        <di:waypoint x="1155" y="1135" />
+        <di:waypoint x="1105" y="785" />
+        <di:waypoint x="1105" y="915" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1136" y="1060" width="69" height="14" />
+          <dc:Bounds x="1086" y="840" width="69" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ComiteRechaza_di" bpmnElement="Flow_ComiteRechaza">
-        <di:waypoint x="1180" y="980" />
-        <di:waypoint x="1267" y="980" />
+        <di:waypoint x="1130" y="760" />
+        <di:waypoint x="1232" y="760" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1190" y="955" width="68" height="14" />
+          <dc:Bounds x="1148" y="735" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
-        <di:waypoint x="1275" y="1175" />
-        <di:waypoint x="1357" y="1175" />
+        <di:waypoint x="1225" y="955" />
+        <di:waypoint x="1307" y="955" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
-        <di:waypoint x="860" y="1170" />
-        <di:waypoint x="798" y="1170" />
+        <di:waypoint x="810" y="950" />
+        <di:waypoint x="748" y="950" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TimerAlerta_di" bpmnElement="Flow_TimerAlerta">
-        <di:waypoint x="1107" y="1215" />
-        <di:waypoint x="1086" y="1215" />
-        <di:waypoint x="1086" y="1170" />
-        <di:waypoint x="1000" y="1170" />
+        <di:waypoint x="1057" y="995" />
+        <di:waypoint x="1036" y="995" />
+        <di:waypoint x="1036" y="950" />
+        <di:waypoint x="950" y="950" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_ClienteMYPE_di" bpmnElement="Participant_ClienteMYPE" isHorizontal="true">
+        <dc:Bounds x="155" y="80" width="1360" height="60" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="MsgFlow_Solicitud_di" bpmnElement="MsgFlow_Solicitud">
-        <di:waypoint x="315" y="120" />
-        <di:waypoint x="315" y="512" />
+        <di:waypoint x="265" y="140" />
+        <di:waypoint x="265" y="292" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="290" y="296" width="81" height="14" />
+          <dc:Bounds x="240" y="204" width="81" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="MsgFlow_Abono_di" bpmnElement="MsgFlow_Abono">
-        <di:waypoint x="1375" y="1157" />
-        <di:waypoint x="1375" y="120" />
+        <di:waypoint x="1325" y="937" />
+        <di:waypoint x="1325" y="140" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1362" y="632" width="56" height="27" />
+          <dc:Bounds x="1312" y="530" width="56" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
