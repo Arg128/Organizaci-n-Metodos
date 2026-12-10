@@ -58,15 +58,15 @@
         <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
         <zeebe:ioMapping>
           <zeebe:input source="simple" target="authentication.type" />
-          <zeebe:input source="test" target="authentication.username" />
-          <zeebe:input source="test@test.com" target="authentication.password" />
+          <zeebe:input source="test@test.com" target="authentication.username" />
+          <zeebe:input source="123123123" target="authentication.password" />
           <zeebe:input source="smtp" target="protocol" />
           <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
           <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
           <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
           <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
           <zeebe:input source="test@test.com" target="data.smtpAction.from" />
-          <zeebe:input source="arrive@arrive.com" target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.to" />
           <zeebe:input source="Certificación Escuela de Créditos Digitales — Aprobado" target="data.smtpAction.subject" />
           <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
           <zeebe:input target="data.smtpAction.body" />
@@ -85,15 +85,15 @@
         <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
         <zeebe:ioMapping>
           <zeebe:input source="simple" target="authentication.type" />
-          <zeebe:input target="authentication.username" />
-          <zeebe:input target="authentication.password" />
+          <zeebe:input source="test@test.com" target="authentication.username" />
+          <zeebe:input source="123123123" target="authentication.password" />
           <zeebe:input source="smtp" target="protocol" />
           <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
           <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
           <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
           <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
           <zeebe:input source="test@test.com" target="data.smtpAction.from" />
-          <zeebe:input source="arrive@arrive.com" target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.to" />
           <zeebe:input source="Plan de Refuerzo Digital Requerido (KPI I1 &#60; 85%)" target="data.smtpAction.subject" />
           <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
           <zeebe:input target="data.smtpAction.body" />
@@ -125,15 +125,15 @@
         <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
         <zeebe:ioMapping>
           <zeebe:input source="simple" target="authentication.type" />
-          <zeebe:input target="authentication.username" />
-          <zeebe:input target="authentication.password" />
+          <zeebe:input source="test@test.com" target="authentication.username" />
+          <zeebe:input source="123123123" target="authentication.password" />
           <zeebe:input source="smtp" target="protocol" />
           <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
           <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
           <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
           <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
           <zeebe:input source="test@test.com" target="data.smtpAction.from" />
-          <zeebe:input source="arrive@arrive.com" target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.to" />
           <zeebe:input source="Resultados Mensuales Células Ágiles SQUAD (KPI I2)" target="data.smtpAction.subject" />
           <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
           <zeebe:input target="data.smtpAction.body" />
@@ -166,15 +166,15 @@
         <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
         <zeebe:ioMapping>
           <zeebe:input source="simple" target="authentication.type" />
-          <zeebe:input target="authentication.username" />
-          <zeebe:input target="authentication.password" />
+          <zeebe:input source="test@test.com" target="authentication.username" />
+          <zeebe:input source="123123123" target="authentication.password" />
           <zeebe:input source="smtp" target="protocol" />
           <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
           <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
           <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
           <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
           <zeebe:input source="test@test.com" target="data.smtpAction.from" />
-          <zeebe:input source="arrive@arrive.com" target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.to" />
           <zeebe:input source="ALERTA SOC: Incidente de Seguridad &#62; 4h sin cierre (KPI P3)" target="data.smtpAction.subject" />
           <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
           <zeebe:input target="data.smtpAction.body" />
@@ -196,15 +196,15 @@
         <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
         <zeebe:ioMapping>
           <zeebe:input source="simple" target="authentication.type" />
-          <zeebe:input target="authentication.username" />
-          <zeebe:input target="authentication.password" />
+          <zeebe:input source="test@test.com" target="authentication.username" />
+          <zeebe:input source="123123123" target="authentication.password" />
           <zeebe:input source="smtp" target="protocol" />
           <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
           <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
           <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
           <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
           <zeebe:input source="test@test.com" target="data.smtpAction.from" />
-          <zeebe:input source="arrive@arrive.com" target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.to" />
           <zeebe:input source="Reporte Mensual de Cumplimiento SBS y Ciberseguridad (KPI P3)" target="data.smtpAction.subject" />
           <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
           <zeebe:input target="data.smtpAction.body" />
