@@ -166,9 +166,9 @@
           <zeebe:input target="data.smtpAction.body" />
           <zeebe:input source="none" target="data.smtpAction.data_smtpAction_attachments_documentMode" />
           <zeebe:input source="=if data.smtpAction.data_smtpAction_attachments_documentMode = &#34;multiple&#34; then data.smtpAction.data_smtpAction_attachments_multiple_expression else if data.smtpAction.data_smtpAction_attachments_single_documentSource = &#34;camunda&#34; then [data.smtpAction.data_smtpAction_attachments_single_camundaReference] else if data.smtpAction.data_smtpAction_attachments_single_documentSource = &#34;inline&#34; then [{ &#34;camunda.document.type&#34;: &#34;inline&#34;, content: data.smtpAction.data_smtpAction_attachments_single_inline_content, name: data.smtpAction.data_smtpAction_attachments_single_inline_fileName, contentType: data.smtpAction.data_smtpAction_attachments_single_inline_contentType }] else if data.smtpAction.data_smtpAction_attachments_single_documentSource = &#34;external&#34; then [{ &#34;camunda.document.type&#34;: &#34;external&#34;, url: data.smtpAction.data_smtpAction_attachments_single_external_url, name: data.smtpAction.data_smtpAction_attachments_single_external_fileName }] else null" target="data.smtpAction.attachments" />
-          <zeebe:input target="data.smtpConfig.smtpHost" />
-          <zeebe:input source="=587" target="data.smtpConfig.smtpPort" />
-          <zeebe:input source="TLS" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="=1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
         </zeebe:ioMapping>
         <zeebe:taskHeaders>
           <zeebe:header key="elementTemplateVersion" value="8" />
