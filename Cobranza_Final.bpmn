@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1v6nr8j" targetNamespace="http://cajaarequipa.pe/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:collaboration id="Collaboration_0py5dv3">
+    <bpmn:participant id="Participant_CajaArequipa" name="Caja Arequipa - Cobranza Preventiva MYPE (BSC: P2, F2, C2)" processRef="Process_02_Cobranza_Preventiva" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_02_Cobranza_Preventiva" name="02_Cobranza_Preventiva" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_0fmzfeq">
+      <bpmn:lane id="Lane_MotorCamunda" name="Motor Analítico &#38; Camunda (Omnicanal)">
+        <bpmn:flowNodeRef>StartEvent_MoraTemprana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SegmentarRiesgo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Dia15</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_PagoDia15</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_CarteraVencida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AlertasOmnicanal</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_GestorCobranza" name="Gestor de Cobranza / Asesor">
+        <bpmn:flowNodeRef>Task_GestionTelefonica</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_LimiteDia29</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CompuertaPago30d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TraspasoCarteraVencida</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CoreRiesgos" name="Sistema Core &#38; Riesgos (SBS / BSC)">
+        <bpmn:flowNodeRef>Task_RegistrarRecuperacion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_CreditoAlDia</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_MoraTemprana" name="Crédito con 1 a 29 días de atraso">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_Start">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/P1D</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_SegmentarRiesgo" name="Segmentar Riesgo Conductual (IA)" zeebe:modelerTemplate="io.camunda.connectors.GoogleGemini.v1" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZD0iTTE2IDguMDE2QTguNTIyIDguNTIyIDAgMDA4LjAxNiAxNmgtLjAzMkE4LjUyMSA4LjUyMSAwIDAwMCA4LjAxNnYtLjAzMkE4LjUyMSA4LjUyMSAwIDAwNy45ODQgMGguMDMyQTguNTIyIDguNTIyIDAgMDAxNiA3Ljk4NHYuMDMyeiIgZmlsbD0idXJsKCNwcmVmaXhfX3BhaW50MF9yYWRpYWxfOTgwXzIwMTQ3KSIvPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0icHJlZml4X19wYWludDBfcmFkaWFsXzk4MF8yMDE0NyIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxNi4xMzI2IDUuNDU1MyAtNDMuNzAwNDUgMTI5LjIzMjIgMS41ODggNi41MDMpIj48c3RvcCBvZmZzZXQ9Ii4wNjciIHN0b3AtY29sb3I9IiM5MTY4QzAiLz48c3RvcCBvZmZzZXQ9Ii4zNDMiIHN0b3AtY29sb3I9IiM1Njg0RDEiLz48c3RvcCBvZmZzZXQ9Ii42NzIiIHN0b3AtY29sb3I9IiMxQkExRTMiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48L3N2Zz4=">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:google-gemini:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="refresh" target="authentication.authType" />
+          <zeebe:input target="authentication.oauthClientId" />
+          <zeebe:input target="authentication.oauthClientSecret" />
+          <zeebe:input target="authentication.oauthRefreshToken" />
+          <zeebe:input target="input.projectId" />
+          <zeebe:input target="input.region" />
+          <zeebe:input target="input.model" />
+          <zeebe:input target="input.prompts" />
+          <zeebe:input source="=false" target="input.grounding" />
+          <zeebe:input source="=false" target="input.safetySettings" />
+          <zeebe:input target="input.maxOutputTokens" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="3" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.GoogleGemini.v1" />
+          <zeebe:header key="retryBackoff" value="PT30S" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Timer_Dia15" name="Esperar hasta Día 15">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_15d">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_PagoDia15" name="¿Pagó antes del Día 15?" default="Flow_NoPago15">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_SiPago15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NoPago15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_RegistrarRecuperacion" name="Registrar Recuperación">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="registrar-recuperacion-core" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="updateCells" target="operation.type" />
+          <zeebe:input source="refresh" target="authentication.authType" />
+          <zeebe:input target="authentication.oauthClientId" />
+          <zeebe:input target="authentication.oauthClientSecret" />
+          <zeebe:input target="authentication.oauthRefreshToken" />
+          <zeebe:input target="operation.spreadsheetId" />
+          <zeebe:input source="Metas" target="operation.worksheetName" />
+          <zeebe:input source="=[&#34;L&#34;, &#34;M&#34;, &#34;N&#34;, &#34;O&#34;, &#34;P&#34;, &#34;Q&#34;, &#34;R&#34;, &#34;S&#34;, &#34;T&#34;, &#34;U&#34;, &#34;V&#34;][mes_indice] + &#34;12&#34;" target="operation.cellId" />
+          <zeebe:input source="=[[porcentaje_recuperado_p2]]" target="operation.value" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="7" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.GoogleSheets.v1" />
+          <zeebe:header key="resultVariable" />
+          <zeebe:header key="resultExpression" />
+          <zeebe:header key="errorExpression" />
+          <zeebe:header key="retryBackoff" value="PT30S" />
+          <zeebe:header key="jobTimeout" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_SiPago15</bpmn:incoming>
+      <bpmn:incoming>Flow_SiRegularizo</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_CreditoAlDia" name="Fin Exitoso: Crédito Regularizado">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_CarteraVencida" name="Fin: Mora &#62;= 30 días (Cartera Vencida)">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_GestionTelefonica" name="Realizar Gestión Telefónica y Acuerdo de Pago">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_NoPago15</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Timer_LimiteDia29" name="Límite Día 29 (Fin etapa preventiva)">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_29d">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_CompuertaPago30d" name="Compuerta de Pago (Meta P2 &#62;= 75%): ¿Regularizó &#60; 30 días?" default="Flow_NoRegularizo">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_SiRegularizo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NoRegularizo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_TraspasoCarteraVencida" name="Traspasar a Cartera Vencida (F2 / Provisiones SBS)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="traspaso-cartera-vencida-core" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_NoRegularizo</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_AlertasOmnicanal" name="Enviar Alertas Omnicanal (SMS / WhatsApp / App)" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzkwXzI0MjApIj4KPHBhdGggZD0iTTguMzM4MzUgOS45NTM2NUwxMC4zODk0IDEyLjAxMDRMOC4zMzI2MiAxNC4wNjcyTDkuMTQ2MTYgMTQuODc1TDEyLjAxMDcgMTIuMDEwNEw5LjE0NjE2IDkuMTQ1ODNMOC4zMzgzNSA5Ljk1MzY1WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTEyLjM0ODggOS45NTM2NUwxNC4zOTk4IDEyLjAxMDRMMTIuMzQzIDE0LjA2NzJMMTMuMTU2NiAxNC44NzVMMTYuMDIxMiAxMi4wMTA0TDEzLjE1NjYgOS4xNDU4M0wxMi4zNDg4IDkuOTUzNjVaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMy45NzIgMTEuNDM3NUgxLjEyNTMzVjIuNzkyMTlMNy42NzM3NiA3LjMyMzk2QzcuNzY5NjcgNy4zOTA0OSA3Ljg4MzYgNy40MjYxNCA4LjAwMDMyIDcuNDI2MTRDOC4xMTcwNSA3LjQyNjE0IDguMjMwOTggNy4zOTA0OSA4LjMyNjg5IDcuMzIzOTZMMTQuODc1MyAyLjc5MjE5VjhIMTYuMDIxMlYyLjI3MDgzQzE2LjAyMTIgMS45NjY5NCAxNS45MDA0IDEuNjc1NDkgMTUuNjg1NiAxLjQ2MDYxQzE1LjQ3MDcgMS4yNDU3MiAxNS4xNzkyIDEuMTI1IDE0Ljg3NTMgMS4xMjVIMS4xMjUzM0MwLjgyMTQzMiAxLjEyNSAwLjUyOTk4NCAxLjI0NTcyIDAuMzE1MDk5IDEuNDYwNjFDMC4xMDAyMTQgMS42NzU0OSAtMC4wMjA1MDc4IDEuOTY2OTQgLTAuMDIwNTA3OCAyLjI3MDgzVjExLjQzNzVDLTAuMDIwNTA3OCAxMS43NDE0IDAuMTAwMjE0IDEyLjAzMjggMC4zMTUwOTkgMTIuMjQ3N0MwLjUyOTk4NCAxMi40NjI2IDAuODIxNDMyIDEyLjU4MzMgMS4xMjUzMyAxMi41ODMzSDMuOTcyVjExLjQzNzVaTTEzLjYxNDkgMi4yNzA4M0w4LjAwMDMyIDYuMTU1MjFMMi4zODU3NCAyLjI3MDgzSDEzLjYxNDlaIiBmaWxsPSIjRkM1RDBEIi8+CjxwYXRoIGQ9Ik00LjI4MjEgOS45NTM2NUw2LjMzMzE0IDEyLjAxMDRMNC4yNzYzNyAxNC4wNjcyTDUuMDg5OTEgMTQuODc1TDcuOTU0NDkgMTIuMDEwNEw1LjA4OTkxIDkuMTQ1ODNMNC4yODIxIDkuOTUzNjVaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzkwXzI0MjAiPgo8cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="simple" target="authentication.type" />
+          <zeebe:input target="authentication.username" />
+          <zeebe:input target="authentication.password" />
+          <zeebe:input target="data.smtpAction.from" />
+          <zeebe:input target="data.smtpAction.to" />
+          <zeebe:input target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input target="data.smtpAction.body" />
+          <zeebe:input source="none" target="data.smtpAction.data_smtpAction_attachments_documentMode" />
+          <zeebe:input target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="=587" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="TLS" target="data.smtpConfig.smtpCryptographicProtocol" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+          <zeebe:header key="retryBackoff" value="PT30S" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_MoraTemprana" targetRef="Task_SegmentarRiesgo" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SegmentarRiesgo" targetRef="Task_AlertasOmnicanal" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_AlertasOmnicanal" targetRef="Timer_Dia15" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Timer_Dia15" targetRef="Gateway_PagoDia15" />
+    <bpmn:sequenceFlow id="Flow_SiPago15" name="Sí (Pagó)" sourceRef="Gateway_PagoDia15" targetRef="Task_RegistrarRecuperacion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= regularizado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_NoPago15" name="No (Escalar)" sourceRef="Gateway_PagoDia15" targetRef="Task_GestionTelefonica" />
+    <bpmn:sequenceFlow id="Flow_SiRegularizo" name="Sí (&#60; 30 días)" sourceRef="Gateway_CompuertaPago30d" targetRef="Task_RegistrarRecuperacion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= regularizado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_RegistrarRecuperacion" targetRef="EndEvent_CreditoAlDia" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_TraspasoCarteraVencida" targetRef="EndEvent_CarteraVencida" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_GestionTelefonica" targetRef="Timer_LimiteDia29" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Timer_LimiteDia29" targetRef="Gateway_CompuertaPago30d" />
+    <bpmn:sequenceFlow id="Flow_NoRegularizo" name="No (Día 30)" sourceRef="Gateway_CompuertaPago30d" targetRef="Task_TraspasoCarteraVencida" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0py5dv3">
+      <bpmndi:BPMNShape id="Participant_CajaArequipa_di" bpmnElement="Participant_CajaArequipa" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1180" height="540" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CoreRiesgos_di" bpmnElement="Lane_CoreRiesgos" isHorizontal="true">
+        <dc:Bounds x="190" y="444" width="1150" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_GestorCobranza_di" bpmnElement="Lane_GestorCobranza" isHorizontal="true">
+        <dc:Bounds x="190" y="264" width="1150" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_MotorCamunda_di" bpmnElement="Lane_MotorCamunda" isHorizontal="true">
+        <dc:Bounds x="190" y="84" width="1150" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_MoraTemprana_di" bpmnElement="StartEvent_MoraTemprana">
+        <dc:Bounds x="252" y="156" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="225" y="192" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SegmentarRiesgo_di" bpmnElement="Task_SegmentarRiesgo">
+        <dc:Bounds x="340" y="134" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Dia15_di" bpmnElement="Timer_Dia15">
+        <dc:Bounds x="712" y="156" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="686" y="192" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PagoDia15_di" bpmnElement="Gateway_PagoDia15" isMarkerVisible="true">
+        <dc:Bounds x="805" y="149" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="865" y="160" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarRecuperacion_di" bpmnElement="Task_RegistrarRecuperacion">
+        <dc:Bounds x="995" y="494" width="130" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CreditoAlDia_di" bpmnElement="EndEvent_CreditoAlDia">
+        <dc:Bounds x="1202" y="516" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1188" y="552" width="65" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CarteraVencida_di" bpmnElement="EndEvent_CarteraVencida">
+        <dc:Bounds x="1217" y="126" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1196" y="76" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GestionTelefonica_di" bpmnElement="Task_GestionTelefonica">
+        <dc:Bounds x="765" y="334" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_LimiteDia29_di" bpmnElement="Timer_LimiteDia29">
+        <dc:Bounds x="942" y="356" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="916" y="392" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CompuertaPago30d_di" bpmnElement="Gateway_CompuertaPago30d" isMarkerVisible="true">
+        <dc:Bounds x="1035" y="349" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1015" y="271" width="90" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TraspasoCarteraVencida_di" bpmnElement="Task_TraspasoCarteraVencida">
+        <dc:Bounds x="1170" y="334" width="130" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1b6gein_di" bpmnElement="Task_AlertasOmnicanal">
+        <dc:Bounds x="520" y="134" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="288" y="174" />
+        <di:waypoint x="340" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="470" y="174" />
+        <di:waypoint x="520" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="620" y="174" />
+        <di:waypoint x="712" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="748" y="174" />
+        <di:waypoint x="805" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiPago15_di" bpmnElement="Flow_SiPago15">
+        <di:waypoint x="830" y="149" />
+        <di:waypoint x="830" y="124" />
+        <di:waypoint x="920" y="124" />
+        <di:waypoint x="920" y="534" />
+        <di:waypoint x="995" y="534" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="852" y="99" width="47" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoPago15_di" bpmnElement="Flow_NoPago15">
+        <di:waypoint x="830" y="199" />
+        <di:waypoint x="830" y="334" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="814" y="257" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiRegularizo_di" bpmnElement="Flow_SiRegularizo">
+        <di:waypoint x="1060" y="399" />
+        <di:waypoint x="1060" y="494" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1042" y="437" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1125" y="534" />
+        <di:waypoint x="1202" y="534" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1235" y="334" />
+        <di:waypoint x="1235" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="895" y="374" />
+        <di:waypoint x="942" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="978" y="374" />
+        <di:waypoint x="1035" y="374" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoRegularizo_di" bpmnElement="Flow_NoRegularizo">
+        <di:waypoint x="1085" y="374" />
+        <di:waypoint x="1170" y="374" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1100" y="349" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
